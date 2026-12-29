@@ -1,0 +1,31 @@
+name: Job Intelligence Run
+
+# The six-hour schedule is activated in milestone M4, after the end-to-end
+# pipeline command is implemented and production secrets are configured.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: jobintel
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+      - name: Install dependencies
+        run: uv sync
+      - name: Check configuration and database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: uv run jobintel db-check
