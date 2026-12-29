@@ -17,7 +17,7 @@ depends_on = None
 
 C = sa.Column
 T = sa.Text
-I = sa.Integer
+INT = sa.Integer
 BI = sa.BigInteger
 JSONB = pg.JSONB
 
@@ -33,13 +33,13 @@ def uuid_type() -> pg.UUID:
 def upgrade() -> None:
     op.create_table(
         "sources",
-        C("id", I(), primary_key=True),
+        C("id", INT(), primary_key=True),
         C("name", T(), nullable=False, unique=True),
         C("adapter", T(), nullable=False),
         C("base_url", T(), nullable=False),
         C("enabled", sa.Boolean(), nullable=False, server_default=sa.true()),
-        C("rate_limit_per_min", I(), nullable=False, server_default="30"),
-        C("consecutive_failures", I(), nullable=False, server_default="0"),
+        C("rate_limit_per_min", INT(), nullable=False, server_default="30"),
+        C("consecutive_failures", INT(), nullable=False, server_default="0"),
         C("last_success_at", dt()),
         sa.CheckConstraint(
             "rate_limit_per_min > 0",
@@ -66,14 +66,14 @@ def upgrade() -> None:
     )
     op.create_table(
         "companies",
-        C("id", I(), primary_key=True),
+        C("id", INT(), primary_key=True),
         C("name", T(), nullable=False),
         C("normalized_name", T(), nullable=False, unique=True),
         C("is_blacklisted", sa.Boolean(), nullable=False, server_default=sa.false()),
     )
     op.create_table(
         "candidates",
-        C("id", I(), primary_key=True),
+        C("id", INT(), primary_key=True),
         C("display_name", T(), nullable=False),
         C("skills", JSONB(), nullable=False),
         C(
@@ -88,15 +88,15 @@ def upgrade() -> None:
     )
     op.create_table(
         "source_runs",
-        C("id", I(), primary_key=True),
+        C("id", INT(), primary_key=True),
         C("run_id", uuid_type(), sa.ForeignKey("runs.id"), nullable=False),
-        C("source_id", I(), sa.ForeignKey("sources.id"), nullable=False),
-        C("fetched", I(), nullable=False, server_default="0"),
-        C("new", I(), nullable=False, server_default="0"),
-        C("rejected", I(), nullable=False, server_default="0"),
+        C("source_id", INT(), sa.ForeignKey("sources.id"), nullable=False),
+        C("fetched", INT(), nullable=False, server_default="0"),
+        C("new", INT(), nullable=False, server_default="0"),
+        C("rejected", INT(), nullable=False, server_default="0"),
         C("status", sa.String(20), nullable=False),
         C("error_text", T()),
-        C("duration_ms", I(), nullable=False, server_default="0"),
+        C("duration_ms", INT(), nullable=False, server_default="0"),
         sa.UniqueConstraint("run_id", "source_id", name="uq_source_runs_run_source"),
         sa.CheckConstraint(
             "status IN ('ok','partial','error')",
@@ -105,11 +105,11 @@ def upgrade() -> None:
     )
     op.create_table(
         "raw_snapshots",
-        C("id", I(), primary_key=True),
-        C("source_id", I(), sa.ForeignKey("sources.id"), nullable=False),
+        C("id", INT(), primary_key=True),
+        C("source_id", INT(), sa.ForeignKey("sources.id"), nullable=False),
         C("url", T(), nullable=False),
         C("url_hash", sa.String(64), nullable=False),
-        C("http_status", I()),
+        C("http_status", INT()),
         C("content_hash", sa.String(64), nullable=False),
         C("storage_key", T()),
         C("storage_status", sa.String(20), nullable=False, server_default="pending"),
@@ -127,11 +127,11 @@ def upgrade() -> None:
     )
     op.create_table(
         "jobs",
-        C("id", BI(), sa.Identity(), primary_key=True),
+        C("id", BINT(), sa.Identity(), primary_key=True),
         C("canonical_key", T(), nullable=False, unique=True),
         C("title", T(), nullable=False),
-        C("company_id", I(), sa.ForeignKey("companies.id"), nullable=False),
-        C("source_id", I(), sa.ForeignKey("sources.id"), nullable=False),
+        C("company_id", INT(), sa.ForeignKey("companies.id"), nullable=False),
+        C("source_id", INT(), sa.ForeignKey("sources.id"), nullable=False),
         C("city", sa.String(30), nullable=False),
         C("work_mode", sa.String(20), nullable=False),
         C("seniority", sa.String(20), nullable=False),
@@ -171,13 +171,13 @@ def upgrade() -> None:
         "job_duplicates",
         C(
             "job_id",
-            BI(),
+            BINT(),
             sa.ForeignKey("jobs.id", ondelete="CASCADE"),
             primary_key=True,
         ),
         C(
             "duplicate_of",
-            BI(),
+            BINT(),
             sa.ForeignKey("jobs.id", ondelete="CASCADE"),
             nullable=False,
         ),
@@ -190,9 +190,9 @@ def upgrade() -> None:
     )
     op.create_table(
         "scores",
-        C("id", BI(), sa.Identity(), primary_key=True),
-        C("job_id", BI(), sa.ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False),
-        C("candidate_id", I(), sa.ForeignKey("candidates.id"), nullable=False),
+        C("id", BINT(), sa.Identity(), primary_key=True),
+        C("job_id", BINT(), sa.ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False),
+        C("candidate_id", INT(), sa.ForeignKey("candidates.id"), nullable=False),
         C("score", sa.Numeric(5, 2), nullable=False),
         C("subscores", JSONB(), nullable=False),
         C("reasons", JSONB(), nullable=False),
@@ -205,11 +205,11 @@ def upgrade() -> None:
         "decisions",
         C(
             "job_id",
-            BI(),
+            BINT(),
             sa.ForeignKey("jobs.id", ondelete="CASCADE"),
             primary_key=True,
         ),
-        C("candidate_id", I(), sa.ForeignKey("candidates.id"), primary_key=True),
+        C("candidate_id", INT(), sa.ForeignKey("candidates.id"), primary_key=True),
         C("action", sa.String(20), nullable=False),
         C("decided_at", dt(), nullable=False),
         C("note", T()),
@@ -220,9 +220,9 @@ def upgrade() -> None:
     )
     op.create_table(
         "notifications",
-        C("id", BI(), sa.Identity(), primary_key=True),
-        C("job_id", BI(), sa.ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False),
-        C("candidate_id", I(), sa.ForeignKey("candidates.id"), nullable=False),
+        C("id", BINT(), sa.Identity(), primary_key=True),
+        C("job_id", BINT(), sa.ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False),
+        C("candidate_id", INT(), sa.ForeignKey("candidates.id"), nullable=False),
         C("run_id", uuid_type(), sa.ForeignKey("runs.id"), nullable=False),
         C("channel", sa.String(20), nullable=False, server_default="telegram"),
         C("sent_at", dt()),
@@ -240,17 +240,17 @@ def upgrade() -> None:
     )
     op.create_table(
         "dead_letter",
-        C("id", BI(), sa.Identity(), primary_key=True),
+        C("id", BINT(), sa.Identity(), primary_key=True),
         C("run_id", uuid_type(), sa.ForeignKey("runs.id"), nullable=False),
-        C("source_id", I(), sa.ForeignKey("sources.id"), nullable=False),
+        C("source_id", INT(), sa.ForeignKey("sources.id"), nullable=False),
         C("payload", JSONB(), nullable=False),
         C("error", T(), nullable=False),
-        C("retry_count", I(), nullable=False, server_default="0"),
+        C("retry_count", INT(), nullable=False, server_default="0"),
         C("next_retry_at", dt()),
     )
     op.create_table(
         "audit_log",
-        C("id", BI(), sa.Identity(), primary_key=True),
+        C("id", BINT(), sa.Identity(), primary_key=True),
         C("actor", sa.String(20), nullable=False),
         C("action", T(), nullable=False),
         C("target", T(), nullable=False),
