@@ -42,3 +42,15 @@ Instinct may prepare application materials, but **must not submit an application
 See [Agent Rules](automation/AGENT_RULES.md) and [Schedule](automation/SCHEDULE.md).
 
 > Automation is not active until recurring runs are separately configured in the agent platforms or an automation service.
+
+
+## Ready-to-use AI agent prompts
+
+The full prompts are stored in [`prompts/`](prompts/):
+- [Master Orchestrator](prompts/00_ORCHESTRATOR_MASTER_PROMPT.md)
+- [ChatGPT — Social Job Scout](prompts/01_CHATGPT_SOCIAL_PROMPT.md)
+- [Claude — LinkedIn Job Scout](prompts/02_CLAUDE_LINKEDIN_PROMPT.md)
+- [Gemini — Verification, Deduplication & Ranking](prompts/03_GEMINI_RANKING_PROMPT.md)
+- [Instinct — Application Preparation](prompts/04_INSTINCT_APPLICATIONS_PROMPT.md)
+
+These prompts define each agent's scope, source rules, 12-day freshness window, output paths, handoffs, privacy restrictions, and approval gates. They do **not** by themselves activate scheduled runs or connect the agents to one another; automation and tool access must be configured separately.
