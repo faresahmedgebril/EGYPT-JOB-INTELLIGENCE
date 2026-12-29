@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -20,7 +20,7 @@ def start_run(factory: sessionmaker[Session], trigger: str) -> UUID:
         session.add(
             Run(
                 id=run_id,
-                started_at=datetime.now(timezone.utc),
+                started_at=datetime.now(UTC),
                 trigger=trigger,
                 status="running",
                 stats={},
@@ -46,7 +46,7 @@ def finish_run(
             raise LookupError(f"Unknown run_id: {run_id}")
         if run.status != "running":
             raise ValueError(f"Run {run_id} is already closed")
-        run.finished_at = datetime.now(timezone.utc)
+        run.finished_at = datetime.now(UTC)
         run.status = status
         run.stats = stats
         run.error_summary = error_summary

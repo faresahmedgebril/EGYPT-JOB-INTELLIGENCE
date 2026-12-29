@@ -157,7 +157,9 @@ class JobDuplicate(Base):
     __tablename__ = "job_duplicates"
 
     job_id: Mapped[int] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), primary_key=True)
-    duplicate_of: Mapped[int] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False)
+    duplicate_of: Mapped[int] = mapped_column(
+        ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False
+    )
     similarity: Mapped[Decimal] = mapped_column(Numeric(4, 3), nullable=False)
     detected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 

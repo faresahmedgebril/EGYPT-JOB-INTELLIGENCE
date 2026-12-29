@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from sqlalchemy.orm import Session
@@ -21,7 +21,7 @@ def test_health_is_healthy_on_fresh_database(engine) -> None:
 
 
 def test_health_fails_when_latest_run_failed(engine) -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     with Session(engine) as session:
         session.add(
             Run(
@@ -41,7 +41,7 @@ def test_health_fails_when_latest_run_failed(engine) -> None:
 
 
 def test_health_fails_when_last_run_is_older_than_twenty_four_hours(engine) -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     old = now - timedelta(hours=24, seconds=1)
     with Session(engine) as session:
         session.add(

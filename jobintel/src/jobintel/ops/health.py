@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 from urllib.parse import urlparse
@@ -23,7 +23,7 @@ def health_snapshot(
     stale_after: timedelta = timedelta(hours=24),
 ) -> tuple[int, dict[str, Any]]:
     """Return the HTTP status and a safe health payload."""
-    current_time = now or datetime.now(timezone.utc)
+    current_time = now or datetime.now(UTC)
     try:
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
@@ -39,9 +39,9 @@ def health_snapshot(
     reference_time = latest_run.finished_at or latest_run.started_at
     # SQLite drops timezone metadata in tests; PostgreSQL returns aware timestamps.
     if reference_time.tzinfo is None:
-        reference_time = reference_time.replace(tzinfo=timezone.utc)
+        reference_time = reference_time.replace(tzinfo=UTC)
     if current_time.tzinfo is None:
-        current_time = current_time.replace(tzinfo=timezone.utc)
+        current_time = current_time.replace(tzinfo=UTC)
     age = current_time - reference_time
     is_stale = age > stale_after
     is_failed = latest_run.status == "failed"
