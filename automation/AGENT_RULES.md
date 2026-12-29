@@ -55,9 +55,9 @@ Suggested bands:
 - Below 55: normally do not prioritize
 
 ## Source responsibilities
-- ChatGPT: Facebook, X and other publicly accessible social sources. Save findings only under `agents/chatgpt-social/`.
-- Claude: LinkedIn Jobs and publicly accessible company/recruiter posts. Save findings only under `agents/claude-linkedin/`.
-- Gemini: compare all agents' findings, verify, deduplicate, rank, and maintain `MASTER_REPORT.md` plus `active_jobs.csv`. Gemini is the only writer of these central files.
+- ChatGPT: search public social sources (Facebook, X, Telegram, and other accessible public posts) AND LinkedIn Jobs/public LinkedIn posts. Save one combined report only under `agents/chatgpt-social/`.
+- Claude: retired from active discovery. Keep `agents/claude-linkedin/` and its existing reports as historical reference only; do not expect new daily reports there.
+- Gemini: consume the single combined ChatGPT report, verify, deduplicate across all source types, rank, and maintain `MASTER_REPORT.md` plus `active_jobs.csv`. Gemini is the only writer of these central files.
 - Instinct: prepare tailored CV versions, cover letters, recruiter messages, and ATS-oriented reviews. Save only non-sensitive status metadata in this public repository. Never upload CVs or personal data here.
 
 ## Application consent and safety
@@ -77,8 +77,8 @@ Each agent writes a dated Markdown report to:
 Use ISO date format. Clearly distinguish verified facts from assumptions and unknowns. Include source links for every lead. Do not claim a search was completed if it was not.
 
 ## File ownership
-- ChatGPT: `agents/chatgpt-social/`
-- Claude: `agents/claude-linkedin/`
+- ChatGPT: `agents/chatgpt-social/` (combined Social + LinkedIn)
+- Claude: no active ownership; `agents/claude-linkedin/` is historical only
 - Gemini: `agents/gemini-ranking/`, `MASTER_REPORT.md`, `active_jobs.csv`
 - Instinct: `agents/instinct-applications/`, `applications/`
 - Do not have multiple agents edit the same file concurrently.
